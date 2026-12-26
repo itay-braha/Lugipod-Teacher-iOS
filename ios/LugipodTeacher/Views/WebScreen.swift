@@ -3,6 +3,8 @@ import SwiftUI
 /// A website page shown full screen over the app, signed in with the native session.
 struct WebScreen: View {
     let path: String
+    /// Opened on top of another page, which keeps the lesson's call.
+    var onTop = false
     @EnvironmentObject private var call: CallManager
     @Environment(\.dismiss) private var dismiss
     @State private var request: URLRequest?
@@ -12,7 +14,7 @@ struct WebScreen: View {
         ZStack(alignment: .bottom) {
             Color(.systemBackground).ignoresSafeArea()
             if let request {
-                WebShell(call: call, request: request)
+                WebShell(call: onTop ? nil : call, request: request, path: path, onFailure: { self.request = nil; failed = true })
             } else if failed {
                 ContentUnavailableView {
                     Label("לא הצלחנו לפתוח את העמוד", systemImage: "wifi.exclamationmark")

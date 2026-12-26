@@ -15,21 +15,19 @@ struct LessonCallScreen: View {
             let top = geo.safeAreaInsets.top
             ZStack {
                 Color(hex: 0x0B1020).ignoresSafeArea()
-                if wide {
-                    HStack(spacing: 0) {
-                        WebScreen(path: path)
-                        CallVideoPanel(call: call)
-                            .frame(width: geo.size.width * 0.42)
-                            .padding(.top, top)
-                    }
-                } else {
-                    VStack(spacing: 0) {
-                        CallVideoPanel(call: call)
-                            .frame(height: min(geo.size.height * 0.40, 460) + top)
-                            .padding(.top, top)
-                        WebScreen(path: path)
-                    }
+                // One layout that changes its direction, so turning the iPad does not load the lesson page again.
+                let layout = wide ? AnyLayout(HStackLayout(spacing: 0)) : AnyLayout(VStackLayout(spacing: 0))
+                layout {
+                    CallVideoPanel(call: call)
+                        .frame(width: wide ? geo.size.width * 0.42 : nil,
+                               height: wide ? nil : min(geo.size.height * 0.40, 460) + top)
+                        .padding(.top, top)
+                        .environment(\.layoutDirection, .rightToLeft)
+                    WebScreen(path: path)
+                        .environment(\.layoutDirection, .rightToLeft)
                 }
+                // The page on the right and the students on the left, as the comment above says.
+                .environment(\.layoutDirection, wide ? .leftToRight : .rightToLeft)
             }
         }
         .preferredColorScheme(.dark)

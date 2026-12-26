@@ -12,7 +12,7 @@ A native SwiftUI app for Lugipod **teachers** (teachers only; not the general Lu
 - **More**: share quality (fast H.264 / standard), and the screens not ported (full board, economy,
   vault, SOS), which open the Lugipod website inside the app, signed in with the app's own session.
 
-Architecture, API and push setup live in the Lugipod repo: `docs/IOS_TEACHER_APP.md`.
+Architecture, API and push setup live in the Lugipod repo: `docs/APPS.md`.
 
 ## How it fits together
 

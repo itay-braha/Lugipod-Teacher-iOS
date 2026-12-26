@@ -9,5 +9,5 @@
 4. `4-share-sent.png`: the file is attached and visible to the students
 5. `5-alerts.png`: notifications
 
-The review notes, listing text and privacy answers live in the website repo: `docs/APP_STORE_REVIEW.md`.
+The review notes, listing text and privacy answers live in the website repo: `docs/APP_STORE.md`.
 To refresh the screenshots, run the `iOS` workflow and download its `screens-N` artifact.

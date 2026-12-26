@@ -56,6 +56,8 @@ final class CallManager: NSObject, ObservableObject {
 
     private var client: CallClient?
     private var session: (kind: String, ref: String)?
+    /// The join under way. `stop()` clears it, so a join that answers after the person left is dropped, and no microphone stays open.
+    private var joinID: UUID?
     private var heartbeat: Task<Void, Never>?
     private var activeShareMode: ShareMode = .standard
     private var lastTelemetry = Date.distantPast
@@ -65,6 +67,8 @@ final class CallManager: NSObject, ObservableObject {
     @MainActor
     func start(kind: String, ref: String) async {
         guard phase == .idle || isFailed else { return }
+        let id = UUID()
+        joinID = id
         phase = .joining
         session = (kind, ref)
         do {
@@ -73,6 +77,7 @@ final class CallManager: NSObject, ObservableObject {
                   let urlStr = obj["roomUrl"] as? String, let url = URL(string: urlStr),
                   let token = obj["token"] as? String else { throw APIError.badURL }
 
+            guard joinID == id else { return }
             let call = CallClient()
             call.delegate = self
             client = call
@@ -83,18 +88,20 @@ final class CallManager: NSObject, ObservableObject {
             cameraOn = false
             call.join(url: url, token: MeetingToken(stringValue: token)) { [weak self] result in
                 DispatchQueue.main.async {
+                    guard let self, self.joinID == id else { call.leave(completion: nil); return }
                     switch result {
                     case .success:
-                        self?.phase = .live
-                        self?.refreshParticipants()
-                        self?.startHeartbeat()
-                    case .failure(let e):
-                        self?.fail("לא הצלחנו להתחבר לשיחה (\(e))")
+                        self.phase = .live
+                        self.refreshParticipants()
+                        self.startHeartbeat()
+                    case .failure:
+                        self.fail("לא הצלחנו להתחבר לשיחה. בדקו את החיבור ונסו שוב.")
                     }
                 }
             }
         } catch {
-            fail("לא הצלחנו לפתוח את השיחה")
+            guard joinID == id else { return }
+            if case APIError.server(_, let message) = error, !message.isEmpty { fail(message) } else { fail("לא הצלחנו לפתוח את השיחה. בדקו את החיבור ונסו שוב.") }
         }
     }
 
@@ -105,6 +112,7 @@ final class CallManager: NSObject, ObservableObject {
         client?.leave(completion: nil)
         client = nil
         session = nil
+        joinID = nil
         micOn = true
         cameraOn = false
         tiles = []
