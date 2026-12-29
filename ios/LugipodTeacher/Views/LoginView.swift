@@ -64,7 +64,7 @@ struct LoginView: View {
                     .font(.heebo(22, 800)).foregroundStyle(Theme.ink)
                 Text(step == .phone
                      ? "נשלח קוד חד-פעמי לוואטסאפ שלכם."
-                     : "שלחנו קוד בן 6 ספרות ל-\(Phone.international(phone)).")
+                     : "שלחנו קוד בן 6 ספרות ל-\(Phone.international(phone)). הוא מגיע תוך דקה בערך.")
                     .font(.heebo(15, 500)).foregroundStyle(Theme.slate500)
             }
             .frame(maxWidth: .infinity, alignment: .leading)
@@ -169,7 +169,7 @@ struct LoginView: View {
     }
 
     private func startCooldown() {
-        cooldown = 30
+        cooldown = 60 // a code takes about a minute; the server keeps one that is on its way
         Task {
             while cooldown > 0 {
                 try? await Task.sleep(nanoseconds: 1_000_000_000)
