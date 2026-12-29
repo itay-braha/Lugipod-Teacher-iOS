@@ -94,6 +94,8 @@ final class RouterTests: XCTestCase {
         XCTAssertEqual(AppRouter.destination(for: "/teacher/sos"), .web("/teacher/sos"))
         XCTAssertEqual(AppRouter.destination(for: "/teacher/availability"), .tab(.availability))
         XCTAssertEqual(AppRouter.destination(for: "/meeting/lesson/x"), .web("/meeting/lesson/x"))
+        XCTAssertEqual(AppRouter.destination(for: "/admin/whatsapp/x"), .browser("/admin/whatsapp/x"))
+        XCTAssertEqual(AppRouter.destination(for: "/admin/covers"), .tab(.alerts))
         XCTAssertEqual(AppRouter.destination(for: "/whatever"), .tab(.alerts))
     }
 

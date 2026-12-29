@@ -1,4 +1,5 @@
 import Foundation
+import UIKit
 
 struct WebTarget: Identifiable, Equatable {
     let id = UUID()
@@ -24,10 +25,12 @@ final class AppRouter: ObservableObject {
         switch Self.destination(for: path) {
         case .tab(let t): tab = t
         case .web(let p): web = WebTarget(path: p)
+        case .browser(let p):
+            if let url = URL(string: p, relativeTo: API.baseURL)?.absoluteURL { UIApplication.shared.open(url) }
         }
     }
 
-    enum Destination: Equatable { case tab(Tab), web(String) }
+    enum Destination: Equatable { case tab(Tab), web(String), browser(String) }
 
     /// `/home`, `/alerts`, `/teacher/availability` (native editor), `/lesson/<id>` (the summary lives
     /// on the teacher page), and website paths.
@@ -37,6 +40,8 @@ final class AppRouter: ObservableObject {
         if path == "/teacher/availability" { return .tab(.availability) }
         if path.hasPrefix("/lesson/") { return .web("/teacher") }
         if path.hasPrefix("/teacher") || path.hasPrefix("/meeting") { return .web(path) }
+        // The admin's conversations: this app is signed in as a teacher, the browser as the admin.
+        if path.hasPrefix("/admin/whatsapp/") { return .browser(path) }
         return .tab(.alerts)
     }
 }
